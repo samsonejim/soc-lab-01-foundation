@@ -15,6 +15,7 @@
 ## Time
 - ~2 h total (install ~25 min on HDD)
 
+
 ## Session 2 — Thu 12 Nov + Sat 14 Nov 2026
 - WS01: Win 11 Ent eval, 64 GB disk (50 GB rejected: installer needs ≥52 GB), 4 GB for install → 3 GB after
 - Static 10.10.10.20, DNS 10.10.10.10, joined soclab.local
@@ -24,3 +25,42 @@
 - Sysmon 15.22 + SwiftOnSecurity config on WS01
 - Verified: whoami /all → Sysmon EID 1 and Security 4688, both with full command line
 - Host fix: closed Chrome (9.2 GB → 7.4 GB in use); disabled SysMain + WSearch on WS01
+
+
+## Session 3 — Tue 17 Nov 2026: Wazuh in the cloud + Tailscale + agents
+
+### Cloud SIEM
+- soc-core: Oracle Cloud Always Free, VM.Standard.A1.Flex 2 OCPU / 12 GB, Ubuntu 24.04 (aarch64), Frankfurt AD-3, 100 GB boot
+- apt update/upgrade + reboot (kernel 7.0.0-1016); stayed on 24.04 (Wazuh-supported)
+- Oracle security list: only SSH 22 from home IP/32; dashboard (443) not exposed to the internet
+- Wazuh 4.14 all-in-one (manager, indexer, dashboard); all three services active
+
+### Private network (Tailscale)
+- soc-core 100.84.240.81 · DC01 100.89.99.44 · WS01 100.89.83.121
+- DC01 install on Server Core: MSI via PowerShell (msiexec /quiet)
+- Key expiry disabled on all three lab machines
+- Dashboard reached from WS01 at https://100.84.240.81 (self-signed cert)
+
+### Agents
+- Wazuh agent v4.14.10: 001 WS01, 002 DC01, group default, manager = Tailscale IP
+- Sysmon Operational channel added to WS01 agent (localfile block in ossec.conf)
+- Verified in Wazuh: Security 4688 (rule 67027) for whoami /all; Sysmon alerts 92031, 92205 (level 9), 92066; DC01 logon/logoff 60106/60137
+
+### Lab quality-of-life
+- Guest Additions on WS01 (GUI) and DC01 (silent + VBoxCertUtil); shared clipboard on WS01 only
+- DC01 managed from WS01 via PowerShell Remoting: Enter-PSSession DC01.soclab.local
+
+### Issues and fixes
+- Manager IP typo (10.84… instead of 100.84…) → corrected in ossec.conf
+- NET START ran before msiexec finished → used Start-Process … -Wait on DC01
+- Tailscale MagicDNS hijacked the short name DC01 (→ 100.x), breaking WinRM → tailscale set --accept-dns=false (DC01 + WS01)
+- Tailscale on DC01 stuck at "NoState" after reboot (no desktop session on Core) → tailscale up --unattended (DC01 + WS01)
+- VBoxTray (clipboard) won't stay running on Server Core → use remoting instead
+- First Sysmon config edit missed: a comment after </ossec_config> broke my regex → replaced the single closing tag instead
+- Wazuh only indexes events matching a rule with level > 0; plain Sysmon EID 1 is level 0
+
+### Snapshots
+- session3-done (after agents), session3-final (after Guest Additions, unattended Tailscale, Sysmon collection)
+
+### Time
+- ~4.5 h (planned 2.5 h); Session 4 agent deployment done early
