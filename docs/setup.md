@@ -64,3 +64,10 @@
 
 ### Time
 - ~4.5 h (planned 2.5 h); Session 4 agent deployment done early
+
+## Session 4a — Tue 1 Dec 2026: Triage + first detections
+- DC01 Tailscale service didn't start at boot → sc.exe config start= delayed-auto + restart-on-failure
+- SSH to soc-core blocked by a home IP change → updated Oracle /32 rule (permanent fix planned: SSH over Tailscale, remove public port 22)
+- Ticket SOC-LAB-001: rule 92205 (level 9) + 92066 → false positive; parent wazuh-agent.exe running SCA checks (see docs/report.md)
+- Custom rule 100100: whoami.exe (Sysmon EID 1) → level 6, MITRE T1033; tested OK (detections/100100-whoami-T1033.xml)
+- Failed logons: 5 × wrong password for jdoe on WS01 → WS01 4625 (rule 60122) + DC01 4771 (rule 60104); no brute-force correlation (below threshold)
