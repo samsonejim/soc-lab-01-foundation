@@ -71,3 +71,11 @@
 - Ticket SOC-LAB-001: rule 92205 (level 9) + 92066 → false positive; parent wazuh-agent.exe running SCA checks (see docs/report.md)
 - Custom rule 100100: whoami.exe (Sysmon EID 1) → level 6, MITRE T1033; tested OK (detections/100100-whoami-T1033.xml)
 - Failed logons: 5 × wrong password for jdoe on WS01 → WS01 4625 (rule 60122) + DC01 4771 (rule 60104); no brute-force correlation (below threshold)
+
+## Hardening — Wed 2 Dec 2026
+- Laptop joined to Tailscale (key expiry left ON: personal device)
+- SSH to soc-core now only over Tailscale: `ssh -i ~/.ssh/soc-core ubuntu@100.84.240.81`
+- Oracle security list: public SSH (TCP 22 from home /32) rule **removed**; only ICMP rules remain
+- Result: soc-core has **no inbound internet ports open**; Wazuh agents, dashboard and admin access all run over Tailscale
+- Tested: SSH via 100.84.240.81 works; SSH via public IP times out
+- Recovery: re-add the port 22 rule (current home IP /32) from the Oracle console if Tailscale on soc-core fails
