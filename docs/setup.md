@@ -65,6 +65,7 @@
 ### Time
 - ~4.5 h (planned 2.5 h); Session 4 agent deployment done early
 
+
 ## Session 4a — Tue 1 Dec 2026: Triage + first detections
 - DC01 Tailscale service didn't start at boot → sc.exe config start= delayed-auto + restart-on-failure
 - SSH to soc-core blocked by a home IP change → updated Oracle /32 rule (permanent fix planned: SSH over Tailscale, remove public port 22)
@@ -79,3 +80,14 @@
 - Result: soc-core has **no inbound internet ports open**; Wazuh agents, dashboard and admin access all run over Tailscale
 - Tested: SSH via 100.84.240.81 works; SSH via public IP times out
 - Recovery: re-add the port 22 rule (current home IP /32) from the Oracle console if Tailscale on soc-core fails
+
+
+## Session 4b — Thu 3 Dec 2026: Attacker + recon
+- Kali (prebuilt VirtualBox image) on SOCLAB, static 10.10.10.99, DNS 10.10.10.10; default password changed; timezone set to Europe/Prague
+- nmap -sV -Pn 10.10.10.10 10.10.10.20 (18 s):
+  - DC01: 53, 88, 135, 139, 389, 445, 464, 593, 636, 3268, 3269, 5985 (domain controller fingerprint; LDAP revealed soclab.local)
+  - WS01: only 135 open, all else filtered (Windows Firewall)
+- Wazuh: **no events** for 10.10.10.99 during the scan → endpoint logs (Security + Sysmon/SwiftOnSecurity) don't detect port scans; network sensor needed (Lab 5)
+- Home LAN reachability from Kali: **reachable** (ping 192.168.0.1 OK). VirtualBox NAT Network NATs onto the host LAN.
+  Known limitation, acceptable for Lab 1 (no live malware). To fix before Lab 5: block 192.168.0.0/16 egress on lab VMs.
+- Snapshots: baseline-clean (DC01, WS01, Kali)
