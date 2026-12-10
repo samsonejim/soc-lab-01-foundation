@@ -65,9 +65,9 @@ VirtualBox · Windows Server 2022 (Core) · Windows 11 Enterprise · Active Dire
 ## Screenshots
 | | |
 |---|---|
-| DC01 network settings | ![](screenshots/01-dc01-network.png) |
-| AD domain | ![](screenshots/02-ad-domain.png) |
-| Lab users | ![](screenshots/03-lab-users.png) |
+| Sysmon EID 1 (`whoami /all`) | ![](screenshots/04-sysmon-eid1.png) |
+| Custom rule 100100 (T1033) | ![](screenshots/05-wazuh-rule-100100.png) |
+| Failed logons 4625 + 4771 | ![](screenshots/06-failed-logons.png) |
 
 ## Repo layout
 ```
